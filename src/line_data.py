@@ -40,3 +40,17 @@ def load_lines(folder="data/lines", seed=1):
     train_idx, rest_idx = train_test_split(idx, test_size=0.2, random_state=seed)
     dev_idx, test_idx = train_test_split(rest_idx, test_size=0.5, random_state=seed)
     return tuple((X[i], y[i], n[i]) for i in (train_idx, dev_idx, test_idx))
+
+def load_folder(folder):
+    """Loads a whole folder of line images plus labels.csv, with no splitting."""
+    folder = Path(folder)
+    images, labels, lengths = [], [], []
+    with open(folder / "labels.csv", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            img = Image.open(folder / "images" / row["file"]).convert("L")
+            images.append(np.asarray(img, dtype=np.float32) / 255.0)
+            ids = encode_text(row["text"])
+            lengths.append(len(ids))
+            labels.append(ids + [0] * (MAX_LEN - len(ids)))
+    X = np.array(images)[..., np.newaxis]
+    return X, np.array(labels, dtype=np.int32), np.array(lengths, dtype=np.int32)

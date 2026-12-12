@@ -1,11 +1,16 @@
 from collections import Counter
 from difflib import SequenceMatcher
 
-from src.line_data import load_lines, labels_to_text
+import sys
+
+from src.line_data import load_lines, load_folder, labels_to_text
 from src.crnn import build_crnn
 from src.train_crnn import greedy_decode
 
-_, (X_dev, y_dev, n_dev), _ = load_lines()  # the test set stays locked
+if len(sys.argv) > 1:  # for example: python -m src.error_analysis data/lines_unseen
+    X_dev, y_dev, n_dev = load_folder(sys.argv[1])
+else:
+    _, (X_dev, y_dev, n_dev), _ = load_lines()  # the test set stays locked
 model = build_crnn()
 model.load_weights("models/crnn_lines.weights.h5")
 
