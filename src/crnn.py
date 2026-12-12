@@ -13,7 +13,7 @@ def build_crnn(height=32, width=160):
 
     x = layers.Conv2D(32, 3, padding="same", activation="relu")(x)
     x = layers.BatchNormalization()(x)
-    x = layers.MaxPool2D(2)(x)           # height/4, width/4
+    x = layers.MaxPool2D((2, 1))(x)           # height/4, width/2
 
     x = layers.Conv2D(64, 3, padding="same", activation="relu")(x)
     x = layers.BatchNormalization()(x)
@@ -21,7 +21,7 @@ def build_crnn(height=32, width=160):
 
     # Turn the width into "time": one step per column,
     # each step described by (height x channels) features.
-    time_steps = width // 4
+    time_steps = width // 2
     features = (height // 8) * 64
     x = layers.Permute((2, 1, 3))(x)     # (width, height, channels)
     x = layers.Reshape((time_steps, features))(x)
