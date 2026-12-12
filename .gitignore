@@ -9,3 +9,4 @@ data/processed/
 *.h5
 *.onnx
 data/shifted/
+data/lines/
