@@ -1,3 +1,4 @@
+import sys
 import time
 
 import numpy as np
@@ -47,7 +48,9 @@ def evaluate(model, X, y, n):
 
 if __name__ == "__main__":
     tf.random.set_seed(1)
-    (X_train, y_train, n_train), (X_dev, y_dev, n_dev), _ = load_lines()  # test set stays locked
+    data_folder = sys.argv[1] if len(sys.argv) > 1 else "data/lines"
+    weights_out = sys.argv[2] if len(sys.argv) > 2 else "models/crnn_lines.weights.h5"
+    (X_train, y_train, n_train), (X_dev, y_dev, n_dev), _ = load_lines(data_folder)  # test set stays locked
 
     model = build_crnn()
     steps_per_epoch = int(np.ceil(len(X_train) / BATCH))
@@ -77,4 +80,4 @@ if __name__ == "__main__":
         print(f"         example: predicted {pred!r}  truth {truth!r}")
         if cer < best_cer:
             best_cer = cer
-            model.save_weights("models/crnn_lines.weights.h5")
+            model.save_weights(weights_out)
