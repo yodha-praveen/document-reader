@@ -32,7 +32,7 @@ def random_text():
             return text
 
 
-def render_line(text, fonts):
+def render_line(text, fonts, style=None):
     img = Image.new("L", (W, H), random.randint(225, 255))
     draw = ImageDraw.Draw(img)
     x = random.randint(4, 12)
@@ -48,6 +48,8 @@ def render_line(text, fonts):
         font = make_font(size)
 
     draw.text((x, random.randint(2, 6)), text, font=font, fill=random.randint(0, 60))
+    if style is not None:
+        img = style(img)
     img = img.rotate(random.uniform(-1.5, 1.5), fillcolor=255)
     arr = np.asarray(img, dtype=np.float32) + np.random.normal(0, random.uniform(2, 8), (H, W))
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
