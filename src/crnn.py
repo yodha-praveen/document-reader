@@ -4,7 +4,7 @@ from tensorflow.keras import layers, models
 from src.line_data import NUM_CLASSES
 
 
-def build_crnn(height=32, width=160):
+def build_crnn(height=32, width=160, num_classes=NUM_CLASSES):
     inputs = layers.Input(shape=(height, width, 1))
 
     x = layers.Conv2D(16, 3, padding="same", activation="relu")(inputs)
@@ -29,7 +29,7 @@ def build_crnn(height=32, width=160):
     x = layers.Bidirectional(layers.LSTM(64, return_sequences=True, dropout=0.2))(x)
     x = layers.Bidirectional(layers.LSTM(64, return_sequences=True, dropout=0.2))(x)
 
-    outputs = layers.Dense(NUM_CLASSES)(x)   # raw scores, shape (time_steps, 28)
+    outputs = layers.Dense(num_classes)(x)   # raw scores, shape (time_steps, 28)
     return models.Model(inputs, outputs, name="crnn")
 
 

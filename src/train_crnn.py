@@ -52,7 +52,7 @@ if __name__ == "__main__":
     weights_out = sys.argv[2] if len(sys.argv) > 2 else "models/crnn_lines.weights.h5"
     (X_train, y_train, n_train), (X_dev, y_dev, n_dev), _ = load_lines(data_folder)  # test set stays locked
 
-    model = build_crnn()
+    model = build_crnn(width=X_train.shape[2])
     steps_per_epoch = int(np.ceil(len(X_train) / BATCH))
     schedule = tf.keras.optimizers.schedules.CosineDecay(
         initial_learning_rate=1e-3, decay_steps=EPOCHS * steps_per_epoch, alpha=0.01)
