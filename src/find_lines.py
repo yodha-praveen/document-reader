@@ -1,3 +1,4 @@
+import sys
 import cv2
 import numpy as np
 
@@ -22,9 +23,13 @@ def box_iou(a, b):
 
 
 if __name__ == "__main__":
-    X, Y, _, dev_i, _ = load_pages()  # the test pages stay locked
+    # usage: python -m src.find_lines [NPZ_FILE [WEIGHTS_FILE [FIRST_HELD_OUT_PAGE]]]
+    path = sys.argv[1] if len(sys.argv) > 1 else "data/pages/pages_small.npz"
+    weights = sys.argv[2] if len(sys.argv) > 2 else WEIGHTS
+    demo_from = int(sys.argv[3]) if len(sys.argv) > 3 else 888
+    X, Y, _, dev_i, _ = load_pages(path, demo_from)  # the test pages stay locked
     model = build_unet()
-    model.load_weights(WEIGHTS)
+    model.load_weights(weights)
     pred = model.predict(X[dev_i], batch_size=16, verbose=0)[..., 0] > 0.5
     true = Y[dev_i][..., 0] > 0.5
 
