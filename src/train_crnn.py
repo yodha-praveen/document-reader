@@ -50,12 +50,17 @@ if __name__ == "__main__":
     tf.random.set_seed(1)
     data_folder = sys.argv[1] if len(sys.argv) > 1 else "data/lines"
     weights_out = sys.argv[2] if len(sys.argv) > 2 else "models/crnn_lines.weights.h5"
+    init_weights = sys.argv[3] if len(sys.argv) > 3 else None
+    epochs = int(sys.argv[4]) if len(sys.argv) > 4 else EPOCHS
+    lr = float(sys.argv[5]) if len(sys.argv) > 5 else 1e-3
     (X_train, y_train, n_train), (X_dev, y_dev, n_dev), _ = load_lines(data_folder)  # test set stays locked
 
     model = build_crnn(width=X_train.shape[2])
+    if init_weights:
+        model.load_weights(init_weights)
     steps_per_epoch = int(np.ceil(len(X_train) / BATCH))
     schedule = tf.keras.optimizers.schedules.CosineDecay(
-        initial_learning_rate=1e-3, decay_steps=EPOCHS * steps_per_epoch, alpha=0.01)
+        initial_learning_rate=lr, decay_steps=epochs * steps_per_epoch, alpha=0.01)
     optimizer = tf.keras.optimizers.Adam(learning_rate=schedule, clipnorm=5.0)
 
     @tf.function
@@ -71,7 +76,7 @@ if __name__ == "__main__":
                .shuffle(len(X_train), seed=1).batch(BATCH))
 
     best_cer = float("inf")
-    for epoch in range(1, EPOCHS + 1):
+    for epoch in range(1, epochs + 1):
         start = time.time()
         losses = [float(train_step(x, y, n)) for x, y, n in dataset]
         cer, exact, pred, truth = evaluate(model, X_dev, y_dev, n_dev)

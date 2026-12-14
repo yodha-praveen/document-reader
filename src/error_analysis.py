@@ -1,23 +1,29 @@
+import sys
 from collections import Counter
 from difflib import SequenceMatcher
-
-import sys
 
 from src.line_data import load_lines, load_folder, labels_to_text
 from src.crnn import build_crnn
 from src.train_crnn import greedy_decode
 
-if len(sys.argv) > 1:  # for example: python -m src.error_analysis data/lines_unseen
-    X_dev, y_dev, n_dev = load_folder(sys.argv[1])
+# usage: python -m src.error_analysis WEIGHTS FOLDER [dev|all]
+#   dev: the dev part of a train/dev/test split of FOLDER (the test part stays locked)
+#   all: every line in FOLDER (for a held-out folder)
+weights, folder = sys.argv[1], sys.argv[2]
+split = sys.argv[3] if len(sys.argv) > 3 else "dev"
+
+if split == "dev":
+    _, (X, y, n), _ = load_lines(folder)
 else:
-    _, (X_dev, y_dev, n_dev), _ = load_lines()  # the test set stays locked
-model = build_crnn()
-model.load_weights("models/crnn_lines.weights.h5")
+    X, y, n = load_folder(folder)
+
+model = build_crnn(width=X.shape[2])
+model.load_weights(weights)
 
 preds = []
-for start in range(0, len(X_dev), 100):
-    preds += greedy_decode(model(X_dev[start:start + 100], training=False).numpy())
-truths = [labels_to_text(row[:n]) for row, n in zip(y_dev, n_dev)]
+for start in range(0, len(X), 100):
+    preds += greedy_decode(model(X[start:start + 100], training=False).numpy())
+truths = [labels_to_text(row[:length]) for row, length in zip(y, n)]
 
 
 def show(c):
@@ -42,18 +48,17 @@ for p, t in zip(preds, truths):
                 ins[b] += 1
 
 wrong = sum(p != t for p, t in zip(preds, truths))
+print(f"{folder} ({split}) | {weights}")
 print(f"Lines wrong: {wrong} of {len(truths)}")
 print(f"Substitutions: {sum(subs.values())} | Deletions: {sum(dels.values())} | Insertions: {sum(ins.values())}")
-
 print("\nTop substitutions (true -> predicted):")
-for (a, b), c in subs.most_common(10):
+for (a, b), c in subs.most_common(12):
     print(f"  {show(a)} -> {show(b)}: {c}")
-print("\nMost-missed characters:", [(show(a), c) for a, c in dels.most_common(6)])
-print("Most-added characters: ", [(show(b), c) for b, c in ins.most_common(6)])
-
+print("\nMost-missed characters:", [(show(a), c) for a, c in dels.most_common(8)])
+print("Most-added characters: ", [(show(b), c) for b, c in ins.most_common(8)])
 print("\nSample mistakes:")
 shown = 0
 for p, t in zip(preds, truths):
-    if p != t and shown < 10:
-        print(f"  truth {t!r:16} predicted {p!r}")
+    if p != t and shown < 12:
+        print(f"  truth {t!r:28} predicted {p!r}")
         shown += 1

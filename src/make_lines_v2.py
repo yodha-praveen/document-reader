@@ -9,15 +9,21 @@ from src.line_data import ALPHABET
 from src.make_font_lines import usable
 from src.make_lines import render_line
 from src.text_gen import realistic_text
+import src.text_gen as text_gen
 
 WIDTH = 320
 
 if __name__ == "__main__":
     # usage: python -m src.make_lines_v2 OUT_FOLDER COUNT SEED font1.ttf font2.ttf ...
-    out = Path(sys.argv[1])
-    count = int(sys.argv[2])
-    seed = int(sys.argv[3])
-    fonts = usable(sys.argv[4:])
+    args = sys.argv[1:]
+    if "--paren-boost" in args:  # makes parenthesis lines more frequent
+        i = args.index("--paren-boost")
+        text_gen.BOOST = int(args[i + 1])
+        del args[i:i + 2]
+    out = Path(args[0])
+    count = int(args[1])
+    seed = int(args[2])
+    fonts = usable(args[3:])
     if not fonts:
         raise SystemExit("No usable fonts given.")
 

@@ -9,7 +9,7 @@ folder = sys.argv[1]
 weights = sys.argv[2] if len(sys.argv) > 2 else "models/crnn_lines.weights.h5"
 
 X, y, n = load_folder(folder)
-model = build_crnn()
+model = build_crnn(width=X.shape[2])
 model.load_weights(weights)
 
 cer, exact, pred, truth = evaluate(model, X, y, n)

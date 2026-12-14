@@ -27,3 +27,20 @@ Per-font CER on 300 lines each:
 - Training on more fonts helped (4.99% to 3.32% held-out). Calibri fell from 5.25% to 0.75% once it was in the training set.
 - Slant / stroke-weight / width augmentation did not help (3.32% to 4.42%). It improved fonts similar to the training set and hurt Comic Sans and Consolas. Cause not verified. Single runs; seed-to-seed variance was not measured.
 - Caveat: everything here is synthetic printed text. Real handwriting is untested.
+
+
+## OCR v2/v3: 74-character alphabet (capitals, digits, punctuation)
+
+Trained on realistic random text (names, emails, phone numbers, dates, bullets, lists) in 8 fonts, 320-pixel-wide lines of up to 24 characters.
+
+| Model | Dev CER | Dev exact | Held-out fonts CER | Held-out exact |
+|---|---|---|---|---|
+| v2 (30 epochs from scratch, about 3 hours) | 0.9% | 90.4% | 3.35% | 74.8% |
+| v3 (v2 + 3 epochs fine-tune on parenthesis-rich text) | ~0.4% | 96.0% | 3.18% | 76.5% |
+
+Dev numbers use the same 1,200 lines (data/lines_v2). Held-out fonts are Segoe UI, Comic Sans and Consolas (600 lines), never used in training.
+
+- v2 never output ")": 77 of its 117 dev character errors. Probes showed ")" dropped in every position and font, while "(" was fine. The training labels were correct (507 "(" and 507 ")"), and overfitting 32 parenthesis lines fixed it in 20 steps, so the character was learnable. Why the original 30-epoch run never learned it was not isolated.
+- Fine-tuning on text with about 40% parenthesis lines (including mid-line) fixed it within 2 epochs; ")" errors went from 77 to 0 on dev.
+- Remaining dev errors are mostly inherent ambiguity in random strings: I vs l, and letters whose capital and lowercase forms differ only in size (w/W, c/C, s/S, z/Z).
+- Held-out fonts barely improved (3.35% to 3.18%, within noise). The largest errors there are a read as q (37) and t read as H or + (24): glyph shapes in fonts not seen in training. More font variety is the lever that worked before (4 to 8 fonts).

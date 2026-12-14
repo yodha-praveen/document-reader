@@ -40,7 +40,7 @@ if __name__ == "__main__":
     boxes = find_lines(mask)
 
     crnn = build_crnn(LINE_H, W_OUT)
-    crnn.load_weights("models/crnn_8fonts.weights.h5")
+    crnn.load_weights("models/crnn_v3.weights.h5")
     canvases = [line_canvas(page, b) for b in boxes]
     batch = np.array([np.asarray(c, dtype=np.float32) / 255.0 for c in canvases])[..., np.newaxis]
     texts = greedy_decode(crnn(batch, training=False).numpy())
