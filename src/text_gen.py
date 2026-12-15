@@ -93,13 +93,25 @@ def paren_list():
     items = [random.choice([word(2, 5), capitalized(2, 5)]) for _ in range(random.randint(2, 3))]
     return random.choice([capitalized() + " ", ""]) + "(" + ", ".join(items) + ")"
 
+def caps_words():
+    return " ".join(word(3, 9).upper() for _ in range(random.randint(1, 2)))
+
+
+def number_commas():
+    return random.choice(["", word(3, 6) + " "]) + f"{random.randint(1, 99)},{digits(3)}"
+
+
+def long_line():
+    words = [random.choice([word(2, 8), capitalized(2, 8)]) for _ in range(random.randint(4, 8))]
+    return random.choice(["", "- "]) + " ".join(words)
 
 PAREN_FUNCS = {paren, paren_mid, paren_list}
 BOOST = 1  # make_lines_v2 can raise this to produce more parenthesis lines
 
 GENERATORS = [(plain, 3), (title_case, 3), (mixed_case, 2), (number_like, 3), (email, 1),
               (bullet, 2), (label, 2), (skills, 1), (paren, 1), (apostrophe, 1),
-              (paren_mid, 1), (paren_list, 1)]
+              (paren_mid, 1), (paren_list, 1),
+              (caps_words, 2), (number_commas, 1), (long_line, 5)]
 
 
 def realistic_text(max_len=MAX_LEN):

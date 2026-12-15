@@ -149,16 +149,20 @@ class ResumePage(Page):
     def __init__(self):
         super().__init__()
         self.lines = []  # (text, spans) in drawing order, which is reading order
+        self.sizes = []  # the font size each line was actually drawn at
+        self.font_name = None
 
     def add(self, text, spans, xy, font, fill):
         assert all(c in ALPHABET for c in text), f"character outside the OCR alphabet: {text!r}"
         self.text(xy, text, font, fill)
         self.lines.append((text, spans))
+        self.sizes.append(font.size)
 
 
 def make_resume_page(font_name=None):
     font_name = font_name or random.choice(FONTS)
     page = ResumePage()
+    page.font_name = font_name
     x = random.randint(28, 44)
     y = random.randint(22, 34)
     upper = random.random() < 0.4
@@ -202,7 +206,8 @@ if __name__ == "__main__":
         if i >= count - holdout:  # these pages stay out of every split, for end-to-end tests
             name = f"resume_{i:03d}"
             img.save(out / "full" / f"{name}.png")
-            truth[name] = [{"text": t, "entities": s} for t, s in page.lines]
+            truth[name] = [{"text": t, "entities": s, "font": page.font_name, "size": z}
+                           for (t, s), z in zip(page.lines, page.sizes)]
         X.append(np.asarray(img.resize(SMALL, Image.Resampling.BILINEAR), dtype=np.uint8))
         Y.append((np.asarray(mask.resize(SMALL, Image.Resampling.NEAREST)) > 127).astype(np.uint8))
     np.savez_compressed(out / "pages_small.npz", X=np.array(X), Y=np.array(Y))

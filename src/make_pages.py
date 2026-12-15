@@ -71,9 +71,10 @@ def make_letter():
     return p
 
 
-def finish(page):
+def finish(page, angle=None):
     """Tilt the page slightly and add noise. The mask gets the same tilt."""
-    angle = random.uniform(-2, 2)
+    if angle is None:
+        angle = random.uniform(-2, 2)
     img = page.img.rotate(angle, fillcolor=255)
     mask = page.mask.rotate(angle, fillcolor=0)
     arr = np.asarray(img, dtype=np.float32) + np.random.normal(0, random.uniform(2, 8), (H, W))

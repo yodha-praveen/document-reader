@@ -11,7 +11,7 @@ ALPHABET = ("abcdefghijklmnopqrstuvwxyz "  # ids 1-27 stay the same as before
 CHAR_TO_ID = {c: i + 1 for i, c in enumerate(ALPHABET)}  # 0 is reserved for the CTC blank
 ID_TO_CHAR = {i: c for c, i in CHAR_TO_ID.items()}
 NUM_CLASSES = len(ALPHABET) + 1  # 27 characters + 1 blank = 28
-MAX_LEN = 24
+MAX_LEN = 52
 
 
 def encode_text(text):

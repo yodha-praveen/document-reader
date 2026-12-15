@@ -32,12 +32,12 @@ def random_text():
             return text
 
 
-def render_line(text, fonts, style=None, width=W):
+def render_line(text, fonts, style=None, width=W, size=None):
     img = Image.new("L", (width, H), random.randint(225, 255))
     draw = ImageDraw.Draw(img)
     x = random.randint(4, 12)
     name = random.choice(fonts) if fonts else None
-    size = random.randint(14, 18)
+    size = size if size is not None else random.randint(14, 18)
 
     def make_font(s):
         return ImageFont.truetype(name, s) if name else ImageFont.load_default()

@@ -44,3 +44,23 @@ Dev numbers use the same 1,200 lines (data/lines_v2). Held-out fonts are Segoe U
 - Fine-tuning on text with about 40% parenthesis lines (including mid-line) fixed it within 2 epochs; ")" errors went from 77 to 0 on dev.
 - Remaining dev errors are mostly inherent ambiguity in random strings: I vs l, and letters whose capital and lowercase forms differ only in size (w/W, c/C, s/S, z/Z).
 - Held-out fonts barely improved (3.35% to 3.18%, within noise). The largest errors there are a read as q (37) and t read as H or + (24): glyph shapes in fonts not seen in training. More font variety is the lever that worked before (4 to 8 fonts).
+
+
+## OCR on whole pages (U-Net lines, then CRNN)
+
+End-to-end test on 24 held-out synthetic resume pages (444 lines, 10,059 characters), never used in any training.
+
+| Stage | CER | Lines perfect |
+|---|---|---|
+| OCR v3 on page crops | 3.11% | 68.7% |
+| OCR v4 (fine-tuned on tilted page-style crops) | 1.98% | 74.1% |
+
+Same strings drawn as OCR-style lines: 1.0%. So the OCR itself was fine and the page crops were the problem.
+
+What I ruled out, in order, with one experiment each:
+- Imprecise boxes (true boxes gave 3.73%, worse), a flat vs noisy canvas (3.12%, no change), small text (the generator never shrank any text), font novelty (all fonts had been trained on), neighbouring lines (a line alone on a page scored 3.67%).
+- Tilt was the cause. One line alone on a page at a fixed tilt, v3: -2 deg 15.04%, -1 deg 3.63%, 0 deg 0.80%, +1 deg 2.77%, +2 deg 14.32%.
+- A deskew step (estimate the angle, rotate page and mask) made things worse (6.32%), probably because the page had already been resampled once by the generator.
+- Fix: fine-tune on crops produced by the same page pipeline (tilt up to 2.5 degrees, crop and shrink step included). Tilt scan with v4: -2 deg 5.13%, -1 deg 2.12%, 0 deg 0.66%, +1 deg 1.78%, +2 deg 4.63%.
+
+Known remaining weaknesses: the large name line at the top (26-30 px), and some mixed-case headings. Everything here is synthetic.
