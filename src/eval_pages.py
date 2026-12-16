@@ -20,6 +20,7 @@ with open("data/resumes/truth.json", encoding="utf-8") as f:
     truth = json.load(f)
 
 by_font = defaultdict(lambda: [0, 0, 0])  # errors, characters, lines
+by_kind = defaultdict(lambda: [0, 0, 0])
 errors = chars = lines = perfect = skipped = 0
 mistakes = []
 for name, items in sorted(truth.items()):
@@ -45,6 +46,10 @@ for name, items in sorted(truth.items()):
         by_font[item["font"]][0] += e
         by_font[item["font"]][1] += len(true)
         by_font[item["font"]][2] += 1
+        kind = "name-sized (over 18 px)" if item["size"] > 18 else "normal (18 px or less)"
+        by_kind[kind][0] += e
+        by_kind[kind][1] += len(true)
+        by_kind[kind][2] += 1
         if e:
             mistakes.append((e, true, read, item["font"], item["size"]))
 
@@ -54,6 +59,9 @@ print(f"character error rate: {100 * errors / chars:.2f}% ({errors} errors in {c
 print("\nBy font (worst first):")
 for font, (e, c, n) in sorted(by_font.items(), key=lambda kv: -kv[1][0] / kv[1][1]):
     print(f"  {font:12} {n:3d} lines, CER {100 * e / c:5.2f}%")
+print("\nBy line size:")
+for kind, (e, c, n) in by_kind.items():
+    print(f"  {kind:24} {n:3d} lines, CER {100 * e / c:5.2f}%")
 print("\nWorst lines:")
 for e, true, read, font, size in sorted(mistakes, reverse=True)[:5]:
     print(f"  {font} {size}px  truth {true!r:44} read {read!r}")

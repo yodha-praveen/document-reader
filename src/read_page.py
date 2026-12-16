@@ -13,7 +13,7 @@ W_OUT = 480           # width of the canvas the CRNN reads
 LINE_H = 32           # height of the canvas
 SMALL = (240, 320)    # U-Net input size (width, height)
 UNET_WEIGHTS = "models/unet_resumes.weights.h5"
-CRNN_WEIGHTS = "models/crnn_v3.weights.h5"
+CRNN_WEIGHTS = "models/crnn_v5.weights.h5"
 
 
 def background_stats(page, mask):

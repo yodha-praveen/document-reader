@@ -64,3 +64,6 @@ What I ruled out, in order, with one experiment each:
 - Fix: fine-tune on crops produced by the same page pipeline (tilt up to 2.5 degrees, crop and shrink step included). Tilt scan with v4: -2 deg 5.13%, -1 deg 2.12%, 0 deg 0.66%, +1 deg 1.78%, +2 deg 4.63%.
 
 Known remaining weaknesses: the large name line at the top (26-30 px), and some mixed-case headings. Everything here is synthetic.
+
+
+OCR v5 (v4 + 6 epochs on 6,000 more page-style crops, 12% of them name-sized lines): CER 1.68%, 77.0% of lines perfect on the same 24 pages. Name-sized lines fell from 8.39% to 0.73%; normal lines 1.80% to 1.71%. Tilt scan: -2 deg 4.74%, -1 deg 1.70%, 0 deg 0.67%, +1 deg 1.42%, +2 deg 4.25%. Remaining weakness: narrow letters in small text.
