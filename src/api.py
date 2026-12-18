@@ -3,6 +3,8 @@ import time
 from collections import defaultdict
 from contextlib import asynccontextmanager
 from src.postprocess import clean_fields
+from pathlib import Path
+from fastapi.responses import HTMLResponse
 
 import fitz
 import numpy as np
@@ -103,6 +105,9 @@ def tag_lines(lines: list[str]) -> dict[str, list[str]]:
                 fields[TAGS[tag_id]].append(val)
     return dict(fields)
 
+@app.get("/", response_class=HTMLResponse)
+def home():
+    return Path("src/static/index.html").read_text(encoding="utf-8")
 
 @app.get("/health")
 def health():

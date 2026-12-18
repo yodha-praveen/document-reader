@@ -26,3 +26,4 @@ data/yolo_resumes/
 yolo_resumes.zip
 data/resumes_scan/
 data/lines_scan/
+.pytest_cache/
