@@ -21,3 +21,6 @@ data/lines_v3/
 data/resumes/
 data/lines_pages/
 data/lines_pages2/
+data/yolo_resumes/
+*.pt
+yolo_resumes.zip
