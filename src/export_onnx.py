@@ -44,22 +44,22 @@ def benchmark(name, tf_model, onnx_path, sample):
 
 if __name__ == "__main__":
     unet = build_unet()
-    unet.load_weights("models/unet_resumes_scan.weights.h5")
+    unet.load_weights("models/unet_real.weights.h5")
     export_model(
         unet,
         tf.TensorSpec((1, 320, 240, 1), tf.float32, name="page"),
-        "models/unet_resumes_scan.onnx",
+        "models/unet_real.onnx",
     )
 
     crnn = build_crnn(32, 480)
-    crnn.load_weights("models/crnn_v6_scan.weights.h5")
+    crnn.load_weights("models/crnn_v7_real.weights.h5")
     export_model(
         crnn,
         tf.TensorSpec((None, 32, 480, 1), tf.float32, name="lines"),
-        "models/crnn_v6_scan.onnx",
+        "models/crnn_v7_real.onnx",
     )
 
     page_sample = np.random.rand(1, 320, 240, 1).astype(np.float32)
     lines_sample = np.random.rand(20, 32, 480, 1).astype(np.float32)
-    benchmark("U-Net", unet, "models/unet_resumes_scan.onnx", page_sample)
-    benchmark("CRNN", crnn, "models/crnn_v6_scan.onnx", lines_sample)
+    benchmark("U-Net", unet, "models/unet_real.onnx", page_sample)
+    benchmark("CRNN", crnn, "models/crnn_v7_real.onnx", lines_sample)
