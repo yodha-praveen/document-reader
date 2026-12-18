@@ -24,3 +24,5 @@ data/lines_pages2/
 data/yolo_resumes/
 *.pt
 yolo_resumes.zip
+data/resumes_scan/
+data/lines_scan/
