@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+python-multipart
+pymupdf
+pillow
+numpy
+onnxruntime
+tensorflow
+opencv-python-headless
